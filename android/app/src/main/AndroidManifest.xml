@@ -1,0 +1,62 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- Android 12 (API 32) and below: classic storage permissions.
+         maxSdkVersion prevents these from mattering on 13+, where granular
+         media permissions (below) are used instead. -->
+    <uses-permission
+        android:name="android.permission.READ_EXTERNAL_STORAGE"
+        android:maxSdkVersion="32" />
+    <uses-permission
+        android:name="android.permission.WRITE_EXTERNAL_STORAGE"
+        android:maxSdkVersion="29" />
+
+    <!-- Android 13+ (API 33+): granular media permissions replace READ_EXTERNAL_STORAGE. -->
+    <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />
+    <uses-permission android:name="android.permission.READ_MEDIA_VIDEO" />
+
+    <!-- NOTE: We deliberately do NOT request MANAGE_EXTERNAL_STORAGE (All Files Access).
+         Play Store policy disallows it for status-saver apps since the same result
+         is achievable via the Storage Access Framework (SAF), which is what this
+         app uses on Android 11+ (API 30+) to read WhatsApp's Media/.Statuses folder. -->
+
+    <application
+        android:label="WhatStatus"
+        android:name="${applicationName}"
+        android:icon="@mipmap/ic_launcher"
+        android:requestLegacyExternalStorage="true">
+        <!-- requestLegacyExternalStorage only takes effect on Android 10 (API 29);
+             ignored on 11+ where scoped storage is enforced regardless. -->
+
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:launchMode="singleTop"
+            android:theme="@style/LaunchTheme"
+            android:configChanges="orientation|keyboardHidden|keyboard|screenSize|smallestScreenSize|locale|layoutDirection|fontScale|screenLayout|density|uiMode"
+            android:hardwareAccelerated="true"
+            android:windowSoftInputMode="adjustResize">
+            <meta-data
+              android:name="io.flutter.embedding.android.NormalTheme"
+              android:resource="@style/NormalTheme" />
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity>
+        <meta-data
+            android:name="flutterEmbedding"
+            android:value="2" />
+
+        <!-- Falls back to the older Skia/OpenGL renderer instead of
+             Impeller. Impeller has had documented compatibility gaps with
+             external SurfaceTexture rendering (how ALL video plugins hand
+             decoded frames to Flutter) on certain Mali GPU driver builds -
+             this device's logs showed the decoder succeeding and frames
+             being queued, but never actually composited to screen, which
+             matches that failure mode exactly. This is independent of
+             which video package is used. -->
+        <meta-data
+            android:name="io.flutter.embedding.android.EnableImpeller"
+            android:value="false" />
+    </application>
+</manifest>
